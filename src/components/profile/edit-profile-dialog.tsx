@@ -4,8 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  FormField,
+  FormLabel,
+  FormDescription,
+  FormMessage,
+} from "@/components/ui/form";
 
 interface EditProfileDialogProps {
   user: {
@@ -68,14 +73,14 @@ export function EditProfileDialog({
       onClick={() => onOpenChange(false)}
     >
       <div 
-        className="bg-white dark:bg-gray-900 rounded-lg shadow-lg max-w-md w-full p-6"
+        className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-2xl font-bold mb-4">Edit Profile</h2>
+        <h2 className="text-2xl font-bold mb-6">Edit Profile</h2>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="username">Username</Label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <FormField>
+            <FormLabel htmlFor="username">Username</FormLabel>
             <Input
               id="username"
               value={formData.username}
@@ -85,10 +90,13 @@ export function EditProfileDialog({
               maxLength={50}
               required
             />
-          </div>
+            <FormDescription>
+              Your unique username visible to others
+            </FormDescription>
+          </FormField>
 
-          <div>
-            <Label htmlFor="bio">Bio</Label>
+          <FormField>
+            <FormLabel htmlFor="bio">Bio</FormLabel>
             <Textarea
               id="bio"
               value={formData.bio}
@@ -99,13 +107,13 @@ export function EditProfileDialog({
               rows={4}
               placeholder="Tell us about yourself..."
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              {formData.bio.length}/500
-            </p>
-          </div>
+            <FormDescription>
+              {formData.bio.length}/500 characters
+            </FormDescription>
+          </FormField>
 
-          <div>
-            <Label htmlFor="avatarUrl">Avatar URL</Label>
+          <FormField>
+            <FormLabel htmlFor="avatarUrl">Avatar URL</FormLabel>
             <Input
               id="avatarUrl"
               type="url"
@@ -115,15 +123,14 @@ export function EditProfileDialog({
               }
               placeholder="https://example.com/avatar.jpg"
             />
-          </div>
+            <FormDescription>
+              Link to your profile picture
+            </FormDescription>
+          </FormField>
 
-          {error && (
-            <div className="text-sm text-red-500 bg-red-50 p-3 rounded">
-              {error}
-            </div>
-          )}
+          {error && <FormMessage>{error}</FormMessage>}
 
-          <div className="flex gap-2 justify-end">
+          <div className="flex gap-3 justify-end pt-4">
             <Button
               type="button"
               variant="outline"
