@@ -50,6 +50,8 @@ bun run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+**Note**: The application uses protected routes. You'll be redirected to `/login` if you're not authenticated. After logging in, you'll be redirected to your feed at `/feed`.
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router)
