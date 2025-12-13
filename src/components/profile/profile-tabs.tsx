@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ProjectList } from "@/components/project/project-list";
+import { GitHubConnectionStatus } from "@/components/profile/github-connection-status";
 
 interface Project {
   id: string;
@@ -11,6 +13,7 @@ interface Project {
   primaryLanguage: string | null;
   githubRepoUrl: string;
   isActive: boolean;
+  lastCommitAt: Date | null;
   createdAt: Date;
 }
 
@@ -28,6 +31,8 @@ interface ProfileTabsProps {
   projects: Project[];
   posts: Post[];
   isOwnProfile: boolean;
+  githubConnected?: boolean;
+  githubUsername?: string | null;
 }
 
 type Tab = "posts" | "projects";
@@ -37,6 +42,8 @@ export function ProfileTabs({
   projects,
   posts,
   isOwnProfile,
+  githubConnected = false,
+  githubUsername,
 }: ProfileTabsProps) {
   const [activeTab, setActiveTab] = useState<Tab>("posts");
 
@@ -112,68 +119,25 @@ export function ProfileTabs({
       )}
 
       {activeTab === "projects" && (
-        <div className="space-y-4">
-          {projects.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-muted-foreground">
-                {isOwnProfile
-                  ? "You haven't linked any projects yet"
-                  : "No projects linked"}
-              </CardContent>
-            </Card>
-          ) : (
-            projects.map((project) => (
-              <Card key={project.id}>
-                <CardContent className="pt-6">
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <h3 className="font-semibold text-lg">
-                          {project.repoName}
-                        </h3>
-                        {project.isActive ? (
-                          <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                            Active
-                          </span>
-                        ) : (
-                          <span className="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded">
-                            Inactive
-                          </span>
-                        )}
-                      </div>
-                      {project.repoDescription && (
-                        <p className="text-sm text-muted-foreground mb-2">
-                          {project.repoDescription}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        {project.primaryLanguage && (
-                          <span>
-                            <span className="inline-block w-3 h-3 rounded-full bg-blue-500 mr-1" />
-                            {project.primaryLanguage}
-                          </span>
-                        )}
-                        <span>Added {formatDate(project.createdAt)}</span>
-                      </div>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      asChild
-                    >
-                      <a
-                        href={project.githubRepoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        View on GitHub
-                      </a>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
+        <div>
+          {isOwnProfile && (
+            <GitHubConnectionStatus
+              isConnected={githubConnected}
+              githubUsername={githubUsername}
+            />
           )}
+          <ProjectList
+            projects={projects}
+            isOwner={isOwnProfile}
+            showLinkButton={isOwnProfile && githubConnected}
+            emptyMessage={
+              isOwnProfile
+                ? githubConnected
+                  ? "You haven't linked any projects yet"
+                  : "Connect your GitHub account to start linking repositories"
+                : "No projects linked"
+            }
+          />
         </div>
       )}
     </div>

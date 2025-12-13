@@ -144,6 +144,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           user.id = newUser.id;
           user.username = newUser.username;
         } else {
+          // Update existing user with GitHub info
+          await db
+            .update(users)
+            .set({
+              githubAccessToken: account.access_token,
+              githubUsername,
+              avatarUrl: user.image || existingUser.avatarUrl,
+            })
+            .where(eq(users.id, existingUser.id));
+
           user.id = existingUser.id;
           user.username = existingUser.username;
         }

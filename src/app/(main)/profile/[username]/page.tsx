@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 
-async function getUserByUsername(username: string) {
+async function getUserByUsername(username: string, requesterId?: string) {
   const [user] = await db
     .select({
       id: users.id,
@@ -14,11 +14,20 @@ async function getUserByUsername(username: string) {
       bio: users.bio,
       avatarUrl: users.avatarUrl,
       githubUsername: users.githubUsername,
+      githubAccessToken: users.githubAccessToken,
       createdAt: users.createdAt,
     })
     .from(users)
     .where(eq(users.username, username))
     .limit(1);
+
+  // Only return GitHub access token info if this is the user's own profile
+  if (user && user.id !== requesterId) {
+    return {
+      ...user,
+      githubAccessToken: null, // Don't expose token to other users
+    };
+  }
 
   return user;
 }
@@ -72,6 +81,7 @@ async function getUserProjects(userId: string) {
       primaryLanguage: projects.primaryLanguage,
       githubRepoUrl: projects.githubRepoUrl,
       isActive: projects.isActive,
+      lastCommitAt: projects.lastCommitAt,
       createdAt: projects.createdAt,
     })
     .from(projects)
@@ -101,13 +111,13 @@ export default async function ProfilePage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const user = await getUserByUsername(username);
+  const session = await auth();
+  const user = await getUserByUsername(username, session?.user?.id);
 
   if (!user) {
     notFound();
   }
 
-  const session = await auth();
   const isOwnProfile = session?.user?.id === user.id;
 
   // Fetch user's stats, projects and posts
@@ -132,6 +142,8 @@ export default async function ProfilePage({
         projects={userProjects}
         posts={userPosts}
         isOwnProfile={isOwnProfile}
+        githubConnected={!!user.githubAccessToken}
+        githubUsername={user.githubUsername}
       />
     </div>
   );
