@@ -1,7 +1,7 @@
 import { eq, and, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { projects, users, follows, stars } from "@/../drizzle/schema";
+import { projects, users, follows, stars, posts } from "@/../drizzle/schema";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { linkRepository, parseGitHubUrl, validateGitHubConfig } from "@/lib/github";
@@ -85,6 +85,21 @@ export async function POST(request: NextRequest) {
           webhookId: webhook.id.toString(),
         })
         .returning();
+
+      // Create a post announcing the new project
+      const postContent = `🚀 Just linked my project "${repository.name}" to Mojo Crowd!${
+        repository.description ? `\n\n${repository.description}` : ""
+      }${
+        repository.language ? `\n\n#${repository.language}` : ""
+      }\n\nCheck it out: ${githubRepoUrl}`;
+
+      await db.insert(posts).values({
+        authorId: session.user.id,
+        projectId: newProject.id,
+        content: postContent,
+        postType: "user",
+        isAutomated: false,
+      });
 
       // Return project with additional metadata
       const projectWithMetadata = {

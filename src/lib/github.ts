@@ -184,7 +184,7 @@ export async function registerWebhook(
       url: webhookUrl,
       content_type: "json",
       secret: secret,
-      insecure_ssl: "1", // Allow insecure SSL for ngrok
+      insecure_ssl: "0", // Require secure SSL for production
     },
   };
 
@@ -336,30 +336,15 @@ export async function linkRepository(
   const baseUrl = process.env.GITHUB_WEBHOOK_URL || process.env.NEXTAUTH_URL;
   // Ensure no trailing slash on baseUrl and proper webhook path
   const cleanBaseUrl = baseUrl?.replace(/\/$/, '');
-  const webhookUrl = `${cleanBaseUrl}/api/webhooks/github/`;
+  const webhookUrl = `${cleanBaseUrl}/api/webhooks/github`;
   const webhookSecret = getWebhookSecret();
   
-  console.log("Registering webhook:", {
-    repoUrl,
-    baseUrl: process.env.GITHUB_WEBHOOK_URL || process.env.NEXTAUTH_URL,
-    cleanBaseUrl,
-    finalWebhookUrl: webhookUrl,
-    events: ["release", "pull_request"]
-  });
-
   const webhook = await registerWebhook(
     accessToken,
     repoUrl,
     webhookUrl,
     webhookSecret
   );
-
-  console.log("Webhook registered successfully:", {
-    id: webhook.id,
-    url: webhook.config.url,
-    events: webhook.events,
-    active: webhook.active
-  });
 
   return { repository, webhook };
 }

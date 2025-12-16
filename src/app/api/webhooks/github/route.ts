@@ -11,13 +11,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  console.log("GitHub webhook POST received:", {
-    url: request.url,
-    method: request.method,
-    userAgent: request.headers.get("user-agent"),
-    contentType: request.headers.get("content-type")
-  });
-
   try {
     // Get the raw body for signature verification
     const body = await request.text();
